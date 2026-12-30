@@ -33,7 +33,7 @@
   function addButton(label,action,needsTarget=true){const b=document.createElement("button");b.className="primary";b.textContent=label;b.style.cssText="padding:11px 6px;font:600 14px Hind";b.onclick=()=>act(action,needsTarget?$("gTarget").value:null);$("gButtons").appendChild(b);}
   function render(s){
     state=s; $("gStart").style.display=s.status==="waiting"&&s.is_host?"block":"none"; $("gStart").disabled=s.roster.length<5; $("gStart").textContent="खेल शुरू करें ("+s.roster.length+"/"+s.max_players+")"; $("gRole").style.display=s.role?"block":"none"; $("gPhaseTitle").textContent=s.status==="finished"?"खेल समाप्त":s.phase==="night"?"🌙 रात का समय":s.phase==="day"?"☀️ दिन और वोटिंग":"लॉबी";
-    $("gPhaseDesc").textContent=s.status==="finished"?(s.winner==="village"?"गाँव की टीम जीत गई!":"भेड़ियों की टीम जीत गई!"):"राउंड "+s.round+" · "+(s.phase==="night"?"रात में अपनी भूमिका की शक्ति इस्तेमाल करें।":"सभी जीवित खिलाड़ी वोट दें।");
+    $("gPhaseDesc").textContent=s.status==="finished"?(s.winner==="village"?"गाँव की टीम जीत गई!":"भेड़ियों की टीम जीत गई!"):(s.status==="waiting"?"कमरे में खिलाड़ी जुड़ रहे हैं। कम से कम 5 खिलाड़ी होने पर होस्ट खेल शुरू कर सकता है।":"राउंड "+s.round+" · "+(s.phase==="night"?"रात में अपनी भूमिका की शक्ति इस्तेमाल करें।":"सभी जीवित खिलाड़ी वोट दें।"));
     $("gRoleName").textContent=names[s.role]||s.role; $("gRoleHint").textContent=roleHint(s.role);
     $("gCount").textContent="("+s.roster.filter(x=>x.alive).length+" जीवित)";
     $("gRoster").innerHTML=s.roster.map(p=>'<div style="padding:9px;border-radius:9px;background:#0a101b;border:1px solid #293044;font-size:13px;opacity:'+(p.alive?1:.48)+'">'+p.seat+". "+esc(p.name)+(p.alive?"":" · बाहर")+'</div>').join("");
