@@ -50,7 +50,7 @@
     if (re || pe) { error((re || pe).message); return; }
     $("liveCount").textContent = "(" + roster.length + "/" + room.max_players + ")";
     const { data: authData } = await db.auth.getUser();
-    $("liveRoster").innerHTML = roster.map(p => `<div style="display:flex;justify-content:space-between;padding:10px 12px;border-radius:9px;background:#0d121e;border:1px solid #283146"><span>${p.seat_number}. ${escapeHtml(p.display_name)} ${authData.user && p.user_id === authData.user.id ? "(आप)" : ""} ${p.is_alive ? "" : "— बाहर"}</span><small style="color:#9ca8bb"></small></div>`).join("");
+    $("liveRoster").innerHTML = roster.map(p => `<div style="display:flex;justify-content:space-between;padding:10px 12px;border-radius:9px;background:#0d121e;border:1px solid #283146"><span>${p.seat_number}. ${escapeHtml(p.display_name)} ${p.is_alive ? "" : "— बाहर"}</span><small style="color:#9ca8bb"></small></div>`).join("");
     const isHost = authData.user && authData.user.id === room.host_id;
     $("liveStart").style.display = isHost && room.status === "waiting" ? "block" : "none";
     $("liveStart").disabled = roster.length < 5;
