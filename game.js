@@ -43,11 +43,12 @@
   async function refreshRoom() {
     if (!currentRoom) return;
     const [{ data: room, error: re }, { data: roster, error: pe }, { data: me, error: meErr }] = await Promise.all([
-      db.from("game_rooms").select("id,status,phase,round_number,max_players,host_id").eq("id",currentRoom).single(),
+      db.from("game_rooms").select("id,status,phase,round_number,max_players,host_id,mode").eq("id",currentRoom).single(),
       db.from("room_roster").select("id,display_name,seat_number,is_alive").eq("room_id",currentRoom).order("seat_number"),
       db.rpc("get_my_role",{p_room_id:currentRoom})
     ]);
     if (re || pe) { error((re || pe).message); return; }
+    $("liveTitle").textContent = room.mode === "public" ? "पब्लिक मैच" : "निजी गेम रूम";
     $("liveCount").textContent = "(" + roster.length + "/" + room.max_players + ")";
     const { data: authData } = await db.auth.getUser();
     $("liveRoster").innerHTML = roster.map(p => `<div style="display:flex;justify-content:space-between;padding:10px 12px;border-radius:9px;background:#0d121e;border:1px solid #283146"><span>${p.seat_number}. ${escapeHtml(p.display_name)} ${p.is_alive ? "" : "— बाहर"}</span><small style="color:#9ca8bb"></small></div>`).join("");
@@ -65,7 +66,7 @@
     currentRoom = roomId; currentRoomCode = roomCode || null;
     $("liveCode").style.display = roomCode ? "block" : "none";
     $("codeValue").textContent = roomCode || "";
-    $("liveTitle").textContent = "निजी गेम रूम";
+    $("liveTitle").textContent = "गेम रूम";
     $("myRole").style.display = "none";
     showLive(); error(""); await refreshRoom();
     if (refreshTimer) clearInterval(refreshTimer);
