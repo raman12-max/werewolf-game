@@ -5,7 +5,7 @@
   if (!createClient) return console.error("Supabase SDK missing");
   const db = createClient(URL, KEY);
   const $ = id => document.getElementById(id);
-  let roomId=null, roomCode=null, channel=null, timer=null, busy=false, state=null;
+  let roomId=null, roomCode=null, channel=null, timer=null, busy=false, state=null, lastPrivateResult="";
   const names={werewolf:"भेड़िया 🐺",villager:"गाँववासी 🧑‍🌾",seer:"द्रष्टा 🔮",witch:"चुड़ैल ⚗️",guardian:"रक्षक 🛡️",hunter:"शिकारी 🏹"};
   const box=document.createElement("section"); box.id="liveGame";
   box.style.cssText="display:none;position:fixed;inset:0;z-index:30;overflow:auto;background:radial-gradient(ellipse at top,#20263a,#080b12 65%);padding:14px;color:#f4f0e9;font-family:Hind,sans-serif";
@@ -40,7 +40,7 @@
     const alive=s.roster.filter(p=>p.alive), others=alive.filter(p=>p.id!==s.selfId);
     $("gTarget").innerHTML=others.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join("");
     $("gActions").style.display=s.status==="in_progress"&&s.alive?"block":"none";
-    $("gButtons").innerHTML=""; $("gActionResult").textContent="";
+    $("gButtons").innerHTML=""; $("gActionResult").textContent=lastPrivateResult;
     if(s.status==="finished") $("gActions").style.display="none";
     else if(!s.alive){$("gActions").style.display="none";$("gPhaseDesc").textContent+=" आप खेल से बाहर हो चुके हैं; अब दर्शक बने रहें।";}
     else if(s.acted){$("gActionHeading").textContent="आपकी चाल दर्ज हो गई";$("gButtons").innerHTML="";$("gActionResult").textContent="बाकी खिलाड़ियों की चाल का इंतज़ार है…";}
@@ -73,10 +73,10 @@
     }catch(e){$("gActionResult").textContent=e.message||String(e);}finally{busy=false;}
   }
   async function open(id,code){
-    roomId=id;roomCode=code||null;show();err("");$("gCode").style.display=code?"block":"none";$("gCodeValue").textContent=code||"";
+    roomId=id;roomCode=code||null;lastPrivateResult="";show();err("");$("gCode").style.display=code?"block":"none";$("gCodeValue").textContent=code||"";
     await refresh();if(timer)clearInterval(timer);timer=setInterval(refresh,1800);
     if(channel)await db.removeChannel(channel);
-    channel=db.channel("room:"+id,{config:{private:true}}).on("broadcast",{event:"room_changed"},refresh).subscribe();
+    channel=db.channel("room:"+id,{config:{private:true}}).on("broadcast",{event:"UPDATE"},refresh).subscribe();
   }
   async function askName(){const old=localStorage.getItem("werewolf_display_name")||"";const n=prompt("खेल में आपका नाम लिखें:",old);if(n===null)return null;const clean=n.trim().slice(0,24);if(!clean)throw Error("कृपया नाम लिखें।");localStorage.setItem("werewolf_display_name",clean);return clean;}
   async function create(mode){try{const n=await askName();if(!n)return;show();await guest(n);const {data,error:e}=await db.rpc("create_game_room",{p_display_name:n,p_max_players:Number(window.werewolfPlayers||8),p_mode:mode});if(e)throw e;await open(data[0].room_id,data[0].room_code);}catch(e){err(e.message||String(e));}}
