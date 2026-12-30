@@ -45,20 +45,20 @@
     const [{ data: room, error: re }, { data: roster, error: pe }, { data: me, error: meErr }] = await Promise.all([
       db.from("game_rooms").select("id,status,phase,round_number,max_players,host_id").eq("id",currentRoom).single(),
       db.from("room_roster").select("id,display_name,seat_number,is_alive").eq("room_id",currentRoom).order("seat_number"),
-      db.from("room_players").select("role,is_alive").eq("room_id",currentRoom).maybeSingle()
+      db.rpc("get_my_role",{p_room_id:currentRoom})
     ]);
     if (re || pe) { error((re || pe).message); return; }
     $("liveCount").textContent = "(" + roster.length + "/" + room.max_players + ")";
-    $("liveRoster").innerHTML = roster.map(p => `<div style="display:flex;justify-content:space-between;padding:10px 12px;border-radius:9px;background:#0d121e;border:1px solid #283146"><span>${p.seat_number}. ${escapeHtml(p.display_name)} ${p.is_alive ? "" : "— बाहर"}</span><small style="color:#9ca8bb">${p.id === (db.auth.getUser && "") ? "आप" : ""}</small></div>`).join("");
     const { data: authData } = await db.auth.getUser();
+    $("liveRoster").innerHTML = roster.map(p => `<div style="display:flex;justify-content:space-between;padding:10px 12px;border-radius:9px;background:#0d121e;border:1px solid #283146"><span>${p.seat_number}. ${escapeHtml(p.display_name)} ${authData.user && p.user_id === authData.user.id ? "(आप)" : ""} ${p.is_alive ? "" : "— बाहर"}</span><small style="color:#9ca8bb"></small></div>`).join("");
     const isHost = authData.user && authData.user.id === room.host_id;
     $("liveStart").style.display = isHost && room.status === "waiting" ? "block" : "none";
     $("liveStart").disabled = roster.length < 5;
     if (room.status === "waiting") setStatus("कमरा तैयार है। होस्ट के खेल शुरू करने की प्रतीक्षा करें।");
     else setStatus("राउंड " + room.round_number + " · " + (room.phase === "night" ? "रात" : room.phase));
-    if (me && me.role) {
+    if (me && me[0] && me[0].role) {
       $("myRole").style.display = "block";
-      $("myRole").innerHTML = '<small style="color:#d0b98f">आपकी गुप्त भूमिका</small><div style="font:700 25px Rajdhani;margin-top:5px">' + roleHindi(me.role) + '</div><small style="color:#aeb4c2">अपनी भूमिका किसी और को न दिखाएँ।</small>';
+      $("myRole").innerHTML = '<small style="color:#d0b98f">आपकी गुप्त भूमिका</small><div style="font:700 25px Rajdhani;margin-top:5px">' + roleHindi(me[0].role) + '</div><small style="color:#aeb4c2">अपनी भूमिका किसी और को न दिखाएँ।</small>';
     }
   }
   async function openRoom(roomId, roomCode) {
