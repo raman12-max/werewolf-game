@@ -57,7 +57,7 @@
   $("gStart").onclick=async()=>{ $("gStart").disabled=true;try{const {error:e}=await db.rpc("start_game_room",{p_room_id:roomId});if(e)throw e;await refresh();}catch(e){error(e.message||String(e));$("gStart").disabled=false;}};
   $("gShare").onclick=async()=>{const link=location.origin+location.pathname+"?room="+encodeURIComponent(roomCode);const message="मेरे Werewolf गेम में शामिल हों! लिंक खोलकर अपनी सीट बुक करें: "+link;if(navigator.share){try{await navigator.share({title:"Werewolf Game Invite",text:message,url:link});}catch(e){}}else if(navigator.clipboard){await navigator.clipboard.writeText(message);$("gShare").textContent="Invite Link कॉपी हो गया ✓";}else prompt("यह Invite Link कॉपी करें:",link);};
   $("gClose").onclick=()=>root.style.display="none";$("gLeave").onclick=()=>{stop();root.style.display="none";};
-  window.werewolfStartMode=async(mode)=>{try{const name=getName();if(!name)return;await createRoom(mode,name,Number(window.werewolfPlayers||8));}catch(e){show();error(e.message||String(e));}};
+  window.werewolfStartMode=async(mode,providedName)=>{try{const name=(providedName||getName()||"").trim().slice(0,24);if(!name)return;localStorage.setItem("werewolf_display_name",name);await createRoom(mode,name,Number(window.werewolfPlayers||8));}catch(e){show();error(e.message||String(e));}};
   window.werewolfJoinByCode=async(code)=>{try{const name=getName();if(name)await joinRoom(code,name);}catch(e){show();error(e.message||String(e));}};
   window.werewolfAutoJoin=async()=>{const code=new URLSearchParams(location.search).get("room");if(!code)return;window.werewolfJoinByCode(code);};
   window.addEventListener("beforeunload",()=>{if(poll)clearInterval(poll);if(countdown)clearInterval(countdown);});
