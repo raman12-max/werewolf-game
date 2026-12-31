@@ -26,7 +26,7 @@
   function setTimer(){if(countdown)clearInterval(countdown);const tick=()=>{if(!state?.deadline_at){$("gTimer").style.display="none";return;}$("gTimer").style.display="block";const left=Math.max(0,Math.ceil((new Date(state.deadline_at).getTime()-Date.now())/1000));$("gTimer").textContent="00:"+String(left).padStart(2,"0");$("gTimer").style.color=left<=10?"#ff8f8f":"#f0cc89";};tick();countdown=setInterval(tick,250);}
   function addAction(label,action,needsTarget=true){const b=document.createElement("button");b.className="primary";b.textContent=label;b.onclick=()=>sendAction(action,needsTarget?$("gTarget").value:null);$("gButtons").appendChild(b);}
   function render(s){
-    state=s;const waiting=s.status==="waiting",finished=s.status==="finished",phase=s.phase;root.classList.toggle("dayPhase",phase==="day"||phase==="voting");root.classList.toggle("nightPhase",phase==="night");
+    state=s;if(s.private_result?.team)lastPrivateResult="🔮 "+s.private_result.target+" की टीम: "+(s.private_result.team==="wolf"?"Werewolf":"गाँव");const waiting=s.status==="waiting",finished=s.status==="finished",phase=s.phase;root.classList.toggle("dayPhase",phase==="day"||phase==="voting");root.classList.toggle("nightPhase",phase==="night");
     $("gStart").style.display=waiting&&s.is_host&&s.mode==="private"?"block":"none";$("gStart").disabled=s.roster.length<5;$("gStart").textContent="खेल शुरू करें ("+s.roster.length+"/"+s.max_players+")";
     $("gRole").style.display=s.role?"block":"none";const meta=roleMeta[s.role];if(meta){$("gRoleIcon").textContent=meta.icon;$("gRoleName").textContent=meta.name;$("gRoleHint").textContent=meta.hint;}
     $("gCount").textContent=s.roster.filter(p=>p.alive).length+" जीवित / "+s.roster.length+" खिलाड़ी";
