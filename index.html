@@ -9,6 +9,7 @@
 #modal.show{display:flex}.dialog{width:min(360px,100%);padding:22px;border:1px solid #d9b26a;border-radius:18px;background:#101626;color:#f6e7c0;text-align:center}
 .dialog h2{margin:0 0 10px}.dialog p{color:#c9c4bb;font-size:14px;line-height:1.6}.dialog button{background:#d9b26a;color:#21170d;border:0;border-radius:30px;padding:11px 22px;font-weight:700}
 .hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+#playerPicker{display:none;position:fixed;inset:0;background:#000d;z-index:25;align-items:center;justify-content:center;padding:18px}#playerPicker.show{display:flex}.picker{width:min(350px,100%);padding:20px;border:1px solid #d9b26a;border-radius:18px;background:#101626;color:#f6e7c0;text-align:center}.pickerGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}.pickerGrid button{padding:10px;border:1px solid #88704b;border-radius:10px;background:#171e2d;color:#f6e7c0;font-size:17px}.pickerGrid button.active{background:#d9b26a;color:#21170d}
 @media(max-aspect-ratio:9/16){.stage{width:100vw}}@media(min-aspect-ratio:9/16){.stage{height:100dvh;width:min(100vw,56.25vh)}}
 </style></head><body>
 <main class="stage" aria-label="वेयरवुल्फ गेम होम स्क्रीन">
@@ -18,10 +19,14 @@
 <div class="hidden" id="counts"><button class="active">8</button></div>
 <button class="hidden" id="quick">पब्लिक मैच</button>
 </main>
+<div id="playerPicker"><div class="picker"><h2>कितने खिलाड़ी?</h2><p>कमरे के लिए 5 से 12 खिलाड़ी चुनें।</p><div class="pickerGrid" id="playerOptions"></div><button id="confirmPlayers">आगे बढ़ें</button></div></div>
 <div id="modal"><div class="dialog"><h2>कैसे खेलें?</h2><p>हर खिलाड़ी को एक गुप्त भूमिका मिलेगी। रात में भेड़िये हमला करेंगे और विशेष भूमिकाएँ अपनी शक्तियाँ इस्तेमाल करेंगी। दिन में गाँव चर्चा करके वोट देगा। भेड़ियों को पहचानकर बाहर करें और गाँव को बचाएँ!</p><button id="closeRules">समझ गया</button></div></div>
 <script>
 document.getElementById('rules').addEventListener('click',()=>document.getElementById('modal').classList.add('show'));
 document.getElementById('closeRules').addEventListener('click',()=>document.getElementById('modal').classList.remove('show'));
+let selectedPlayers=8;const picker=document.getElementById('playerPicker'),opts=document.getElementById('playerOptions');for(let n=5;n<=12;n++){const b=document.createElement('button');b.textContent=n;b.className=n===8?'active':'';b.onclick=()=>{selectedPlayers=n;opts.querySelectorAll('button').forEach(x=>x.classList.toggle('active',Number(x.textContent)===n))};opts.appendChild(b)}
+document.getElementById('create').addEventListener('click',e=>{if(!window.__allowCreate){e.preventDefault();e.stopImmediatePropagation();picker.classList.add('show')}},true);
+document.getElementById('confirmPlayers').addEventListener('click',()=>{window.werewolfPlayers=selectedPlayers;picker.classList.remove('show');window.__allowCreate=true;document.getElementById('create').click();window.__allowCreate=false});
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="game.js"></script>
 </body></html>
