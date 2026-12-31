@@ -84,7 +84,8 @@
   async function quick(){try{const n=await askName();if(!n)return;show();await guest(n);const {data,error:e}=await db.rpc("quick_match_game",{p_display_name:n,p_max_players:Number(window.werewolfPlayers||8)});if(e)throw e;await open(data[0].room_id,data[0].room_code);}catch(e){err(e.message||String(e));}}
   $("gStart").onclick=async()=>{try{$("gStart").disabled=true;const {error:e}=await db.rpc("start_game_room",{p_room_id:roomId});if(e)throw e;await refresh();if(channel)channel.send({type:"broadcast",event:"room_changed",payload:{}});}catch(e){err(e.message||String(e));$("gStart").disabled=false;}};
   $("gClose").onclick=()=>box.style.display="none";$("gLeave").onclick=()=>{stop();box.style.display="none";};
-  window.werewolfCreateRoom=(players,name)=>{window.werewolfPlayers=Number(players)||8;return create("private",name);};\n  $("create").onclick=()=>create("private");$("join").onclick=join;$("quick").onclick=quick;
+  window.werewolfCreateRoom=(players,name)=>{window.werewolfPlayers=Number(players)||8;return create("private",name);};
+  $("create").onclick=()=>create("private");$("join").onclick=join;$("quick").onclick=quick;
   const observer=new MutationObserver(()=>{const b=document.querySelector(".count button.active");if(b)window.werewolfPlayers=Number(b.textContent);});
   observer.observe($("counts"),{subtree:true,attributes:true,attributeFilter:["class"]});
   window.werewolfPlayers=8;const active=document.querySelector(".count button.active");if(active)window.werewolfPlayers=Number(active.textContent);
